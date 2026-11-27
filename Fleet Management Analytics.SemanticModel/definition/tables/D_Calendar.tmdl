@@ -1,0 +1,140 @@
+/// Date dimension (marked as date table). Runs from Jan 1 of the first year to the end of the last month with data.
+table D_Calendar
+	lineageTag: e5325f8c-57f9-4077-b761-cb6cfb57d958
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 6d716a23-4a0e-41b9-9065-fd740a646fb6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year = FORMAT(D_Calendar[Date],"YYYY")
+		dataType: string
+		lineageTag: d2908ab6-b1ee-41cd-ae6e-32b5b30d8eb6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Number' = YEAR(D_Calendar[Date])
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a2adbd04-3268-482c-895d-7854c4d247d8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number' = MONTH(D_Calendar[Date])
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4042662e-8980-41a9-a17c-37c43c1ef34c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month = FORMAT(D_Calendar[Date],"MMM")
+		dataType: string
+		lineageTag: 4ce0154f-0021-4594-b6e0-5f0275e3cf50
+		summarizeBy: none
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Year = FORMAT(D_Calendar[Date],"MMM/YY")
+		dataType: string
+		lineageTag: 77d552cc-8c25-4a06-999c-18f3bfb9b435
+		summarizeBy: none
+		sortByColumn: Index_Month_Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index_Month_Year = FORMAT(D_Calendar[Date],"YYYYMM")
+		dataType: string
+		isHidden
+		lineageTag: 87e972c1-3065-4004-b318-9f36c304f9c1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start' = DATE(YEAR(D_Calendar[Date]), MONTH(D_Calendar[Date]), 1)
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 09f8d8a6-090e-4987-b2e9-10340904ff82
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter_Year = FORMAT(D_Calendar[Date],"Q/YYYY")
+		dataType: string
+		lineageTag: 1b9685f7-1482-4b8a-85a6-42f16a845c4e
+		summarizeBy: none
+		sortByColumn: Index_Quarter_Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index_Quarter_Year = YEAR(D_Calendar[Date]) * 10 + QUARTER(D_Calendar[Date])
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: edf7b557-2ccb-472c-9b24-29eafe422b02
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semester_Year =
+			VAR Month_ = MONTH(D_Calendar[Date])
+			RETURN
+			IF(Month_ < 7, "1", "2") & "Sem/" & D_Calendar[Year]
+		dataType: string
+		lineageTag: fa99571d-37a5-48b7-885e-5716c73af748
+		summarizeBy: none
+		sortByColumn: Index_Semester_Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index_Semester_Year = YEAR(D_Calendar[Date]) * 10 + IF(MONTH(D_Calendar[Date]) < 7, 1, 2)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 54e3b4be-23c8-4b5e-a47e-88b9f642a25d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Type' = IF(WEEKDAY(D_Calendar[Date], 2) > 5, "Weekend", "Weekday")
+		dataType: string
+		lineageTag: cbf6cc94-d33f-411e-b0d0-294822b2eb9c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week' = FORMAT(D_Calendar[Date],"ddd")
+		dataType: string
+		lineageTag: 96990d98-5fd6-48ed-8d0e-781506633172
+		summarizeBy: none
+		sortByColumn: 'Day of Week Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week Number' = WEEKDAY(D_Calendar[Date], 2)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0f8b8808-0f67-48c0-8bd6-bb721b28df48
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition D_Calendar = calculated
+		mode: import
+		source = CALENDAR(DATE(YEAR(MIN(F_Freight[Date])), 1, 1), EOMONTH(MAX(F_Freight[Date]), 0))
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Fleet Management Analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a28d4c59-5ecc-404f-8ab6-b46fc338a4a8"
+  }
+}

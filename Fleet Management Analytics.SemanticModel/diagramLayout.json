@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 195.42857142857144,
+            "y": 390.02151098339255
+          },
+          "nodeIndex": "D_Calendar",
+          "nodeLineageTag": "e5325f8c-57f9-4077-b761-cb6cfb57d958",
+          "size": {
+            "height": 463.71428571428567,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 540.37342373548188,
+            "y": 0
+          },
+          "nodeIndex": "D_Customers",
+          "nodeLineageTag": "16ac4b24-032d-4268-8bbe-aaaf0738b497",
+          "size": {
+            "height": 244,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 776.44951765408769,
+            "y": 898
+          },
+          "nodeIndex": "D_Drivers",
+          "nodeLineageTag": "3977a523-721b-49de-96c2-0d50f76eb7f9",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1275.0555796491103,
+            "y": 299.94131060416464
+          },
+          "nodeIndex": "D_Vehicles",
+          "nodeLineageTag": "829f900e-a64c-4610-b706-a672b1148fc9",
+          "size": {
+            "height": 292,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 786.33161590077566,
+            "y": 260.39213351747742
+          },
+          "nodeIndex": "F_Freight",
+          "nodeLineageTag": "7816be53-babe-4c16-9c3a-360053c196aa",
+          "size": {
+            "height": 445.33333333333337,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1652.7222463157771,
+            "y": 0
+          },
+          "nodeIndex": "Measures Table",
+          "nodeLineageTag": "63693cb6-8518-4869-a870-6702de206576",
+          "size": {
+            "height": 298.3333333333332,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 60,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

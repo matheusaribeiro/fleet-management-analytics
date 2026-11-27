@@ -1,0 +1,161 @@
+/// Fact table: one row per delivery (invoice), enriched with the trip logbook (mileage, fuel, maintenance, driver costs).
+table F_Freight
+	lineageTag: 7816be53-babe-4c16-9c3a-360053c196aa
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 589e737d-2193-4d72-b40a-9f519ed7ca6a
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CustomerID
+		dataType: string
+		isHidden
+		lineageTag: 87a2bfba-745e-4168-8a48-523c9564a8fc
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column VehicleID
+		dataType: string
+		isHidden
+		lineageTag: 7e3e8eb9-6a55-4eee-ac42-50ee43338aa8
+		summarizeBy: none
+		sourceColumn: VehicleID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DriverID
+		dataType: string
+		isHidden
+		lineageTag: 8e359b63-af14-4f77-948d-ff1956cfb48c
+		summarizeBy: none
+		sourceColumn: DriverID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Delivery invoice number (unique per delivery).
+	column 'Invoice No.'
+		dataType: string
+		lineageTag: dc9a4922-e1b0-4627-9c5e-b99fed921a08
+		summarizeBy: none
+		sourceColumn: Invoice No.
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Data-quality note: plates in the freight file do not match the vehicle register. Use D_Vehicles[License Plate] instead.
+	column 'License Plate'
+		dataType: string
+		isHidden
+		lineageTag: b706af84-260a-481f-8e2f-5904df159c35
+		summarizeBy: none
+		sourceColumn: License Plate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Freight Cost'
+		dataType: decimal
+		isHidden
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		lineageTag: 909ba53a-cf35-4a68-a756-9b2a1c924f27
+		summarizeBy: sum
+		sourceColumn: Freight Cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cargo Value'
+		dataType: decimal
+		isHidden
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		lineageTag: 42a69177-44ce-4023-b606-745485877647
+		summarizeBy: sum
+		sourceColumn: Cargo Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fuel
+		dataType: decimal
+		isHidden
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		lineageTag: 2c72125e-4e3b-4765-8dc5-f09fe8da529a
+		summarizeBy: sum
+		sourceColumn: Fuel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Maintenance
+		dataType: decimal
+		isHidden
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		lineageTag: 274fbf60-51f1-4b28-8e27-f7b24624de30
+		summarizeBy: sum
+		sourceColumn: Maintenance
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Driver Costs'
+		dataType: decimal
+		isHidden
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		lineageTag: 4dfc50d6-d9a4-4e33-928e-67c4baff84bf
+		summarizeBy: sum
+		sourceColumn: Driver Costs
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Weight (kg)'
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: 6ee52082-8dea-4ef7-9c51-33588aac640e
+		summarizeBy: sum
+		sourceColumn: Weight (kg)
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mileage
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 6be2dc64-238f-4b46-ba78-3b21e6b50fcf
+		summarizeBy: sum
+		sourceColumn: Mileage
+
+		annotation SummarizationSetBy = Automatic
+
+	column Liters
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: 5bfba967-ffd6-40fa-b250-56922bf69bd8
+		summarizeBy: sum
+		sourceColumn: Liters
+
+		annotation SummarizationSetBy = Automatic
+
+	partition F_Freight = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "Freight_Data.xlsx"), null, true),
+				    Data_Sheet = Source{[Item="Data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Data_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"CustomerID", type text}, {"VehicleID", type text}, {"DriverID", type text}, {"Invoice No.", type text}, {"License Plate", type text}, {"Freight Cost", Currency.Type}, {"Weight (kg)", type number}, {"Cargo Value", Currency.Type}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed Type", {"Invoice No."}, Fact_Logbook, {"Invoice No."}, "Fact_Logbook", JoinKind.LeftOuter),
+				    #"Expanded Fact_Logbook" = Table.ExpandTableColumn(#"Merged Queries", "Fact_Logbook", {"Mileage", "Liters", "Fuel", "Maintenance", "Driver Costs"}, {"Mileage", "Liters", "Fuel", "Maintenance", "Driver Costs"}),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Expanded Fact_Logbook", {{"Fuel", Currency.Type}, {"Maintenance", Currency.Type}, {"Driver Costs", Currency.Type}, {"Liters", type number}}, "pt-BR"),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Changed Type with Locale",{{"Mileage", Int64.Type}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

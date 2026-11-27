@@ -1,0 +1,85 @@
+/// Fleet register: one row per vehicle.
+table D_Vehicles
+	lineageTag: 829f900e-a64c-4610-b706-a672b1148fc9
+
+	column VehicleID
+		dataType: string
+		lineageTag: d85df6fa-b5de-43de-a1fc-1ed088fab378
+		summarizeBy: none
+		sourceColumn: VehicleID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'License Plate'
+		dataType: string
+		lineageTag: b7f6cbec-f591-4010-9dfa-e988c7a0777a
+		summarizeBy: none
+		sourceColumn: License Plate
+
+		annotation SummarizationSetBy = Automatic
+
+	column Make
+		dataType: string
+		lineageTag: f356c217-4c6a-44e9-8ccf-e5a319a10f15
+		summarizeBy: none
+		sourceColumn: Make
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vehicle Type'
+		dataType: string
+		lineageTag: a926603e-d601-4830-9946-6473dff0060c
+		summarizeBy: none
+		sourceColumn: Vehicle Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cargo Body'
+		dataType: string
+		lineageTag: 4c0a4606-38d4-469b-bd3c-8c4b98db9cf9
+		summarizeBy: none
+		sourceColumn: Cargo Body
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Model year.
+	column Year
+		dataType: string
+		lineageTag: e5c191a3-4e95-4015-8889-f1997b547be6
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Registered fuel consumption in km per liter, from the vehicle register (likely the manufacturer spec).
+	column 'Fuel Consumption (km/L)'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 5ff88280-7891-4b84-86b4-85d48495b7e9
+		summarizeBy: none
+		sourceColumn: Fuel Consumption (km/L)
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Display label: vehicle ID and plate.
+	column Vehicle = "#" & D_Vehicles[VehicleID] & " · " & D_Vehicles[License Plate]
+		dataType: string
+		lineageTag: 0025e5f9-4189-4f80-bcaf-63c6c34b8776
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition D_Vehicles = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "Registration_Data.xlsx"), null, true),
+				    TBLVehicles_Table = Source{[Item="TBLVehicles",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(TBLVehicles_Table,{{"VehicleID", type text}, {"License Plate", type text}, {"Make", type text}, {"Vehicle Type", type text}, {"Cargo Body", type text}, {"Year", type text}, {"Fuel Consumption (km/L)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

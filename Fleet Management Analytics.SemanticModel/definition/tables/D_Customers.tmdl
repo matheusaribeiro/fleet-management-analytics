@@ -1,0 +1,78 @@
+/// Customer register (delivery destinations).
+table D_Customers
+	lineageTag: 16ac4b24-032d-4268-8bbe-aaaf0738b497
+
+	column CustomerID
+		dataType: string
+		isHidden
+		lineageTag: 5d436f07-c3d0-4b89-83c5-a9e6daf97bde
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 7f7409c6-f452-42d1-a310-47c437bd70ba
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 4b13294d-5dfc-44c2-96d2-c224678691fa
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Distance from the Uberlândia (MG) headquarters to the customer city, in km.
+	column Km
+		dataType: int64
+		formatString: #,0
+		lineageTag: b7b0cc2a-451c-4aca-aaa9-84043cf92e08
+		summarizeBy: none
+		sourceColumn: Km
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Brazilian macro-region of the customer state (IBGE).
+	column Region =
+			SWITCH (
+			    TRUE (),
+			    D_Customers[State] IN { "PR", "RS", "SC" }, "South",
+			    D_Customers[State] IN { "ES", "MG", "RJ", "SP" }, "Southeast",
+			    D_Customers[State] IN { "DF", "GO", "MS", "MT" }, "Central-West",
+			    D_Customers[State] IN { "AL", "BA", "CE", "MA", "PB", "PE", "PI", "RN", "SE" }, "Northeast",
+			    "North"
+			)
+		dataType: string
+		lineageTag: 312e9354-9988-4b4e-902f-444f8111f345
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'City - State' = D_Customers[City] & " - " & D_Customers[State]
+		dataType: string
+		lineageTag: e80caccb-9c6a-4ce8-b5df-54b99174bbd3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition D_Customers = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "Registration_Data.xlsx"), null, true),
+				    TBLCustomers_Table = Source{[Item="TBLCustomers",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(TBLCustomers_Table,{{"CustomerID", type text}, {"City", type text}, {"State", type text}, {"Km", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

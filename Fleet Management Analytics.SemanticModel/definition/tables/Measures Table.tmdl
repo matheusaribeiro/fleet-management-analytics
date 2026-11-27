@@ -1,0 +1,284 @@
+/// Measure table.
+table 'Measures Table'
+	lineageTag: 63693cb6-8518-4869-a870-6702de206576
+
+	/// Count of deliveries (freight invoices).
+	measure 'No. of Deliveries' = COUNTROWS(F_Freight)
+		formatString: #,0
+		displayFolder: 01 Volume
+		lineageTag: 13d9a16e-7e2d-48bc-96ca-9287d65102ac
+
+	/// Sum of mileage driven.
+	measure 'KM Driven' = SUM(F_Freight[Mileage])
+		formatString: #,0
+		displayFolder: 01 Volume
+		lineageTag: cefa3c01-80ab-48e5-901f-c7d63d8a564c
+
+	/// Sum of Weight (kg) / 1,000.
+	measure 'Weight in Tons' = DIVIDE(SUM(F_Freight[Weight (kg)]), 1000)
+		formatString: #,0.00
+		displayFolder: 01 Volume
+		lineageTag: 9e7ce93c-9a28-481f-adf1-00a886bab09d
+
+	/// Fuel consumed, in liters.
+	measure 'Liters Consumed' = SUM(F_Freight[Liters])
+		formatString: #,0
+		isHidden
+		displayFolder: 01 Volume
+		lineageTag: 994021c2-29b3-4461-a776-191ee7da36a3
+
+	/// Average trip length.
+	measure 'Avg KM per Delivery' = DIVIDE([KM Driven], [No. of Deliveries])
+		formatString: #,0
+		displayFolder: 01 Volume
+		lineageTag: d35b35ad-3fe3-460a-a27f-4b8d0005f6c3
+
+	/// Gross revenue: sum of Freight Cost (amount billed to customers).
+	measure Revenue = SUM(F_Freight[Freight Cost])
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 02 Revenue
+		lineageTag: 15aa559b-806f-456e-aba3-98d7475037de
+
+	/// Average revenue per delivery.
+	measure 'Average Ticket' = AVERAGE(F_Freight[Freight Cost])
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		displayFolder: 02 Revenue
+		lineageTag: d04c91b2-3a5d-48a2-821d-12fc160ea75c
+
+	/// Gross revenue / number of vehicles used.
+	measure 'Avg Ticket per Vehicle' = DIVIDE([Revenue], [No. of Vehicles])
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 02 Revenue
+		lineageTag: 2c939da7-3e2a-431c-b59f-9afd0058ae5b
+
+	/// Value of the goods transported.
+	measure 'Cargo Value' = SUM(F_Freight[Cargo Value])
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 02 Revenue
+		lineageTag: a7c6f973-c33b-4f65-9d03-767d6fdbe00e
+
+	/// Freight price as a share of the value of the goods.
+	measure 'Freight % of Cargo Value' = DIVIDE([Revenue], [Cargo Value])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 02 Revenue
+		lineageTag: 538fd500-201a-4184-b045-c86b174e3ab7
+
+	/// Gross revenue / KM driven.
+	measure 'Revenue per KM' = DIVIDE([Revenue], [KM Driven])
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		displayFolder: 02 Revenue
+		lineageTag: 61f185d2-8b41-4d21-921f-e75486afe699
+
+	/// Sum of fuel expenses.
+	measure 'Fuel Cost' = SUM(F_Freight[Fuel])
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 03 Costs
+		lineageTag: b47c0ea1-dc07-40c8-8d52-c774b151ed73
+
+	/// Sum of maintenance expenses.
+	measure 'Maintenance Cost' = SUM(F_Freight[Maintenance])
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 03 Costs
+		lineageTag: d926db82-64e7-4a9b-8a54-e7f4aa2f81a3
+
+	/// Sum of driver expenses.
+	measure 'Driver Cost' = SUM(F_Freight[Driver Costs])
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 03 Costs
+		lineageTag: 495c88da-6f1c-4222-95d3-05e0f948f0aa
+
+	/// Fuel + Maintenance + Driver costs.
+	measure 'Total Cost' = [Fuel Cost] + [Maintenance Cost] + [Driver Cost]
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 03 Costs
+		lineageTag: 44c0ff7f-ef97-4e02-9e26-c1970765028b
+
+	/// Share of fuel in total operating cost.
+	measure 'Fuel % of Total Cost' = DIVIDE([Fuel Cost], [Total Cost])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 03 Costs
+		lineageTag: 1996701d-65e1-4721-99f0-48e35827b44f
+
+	/// Total cost / tons transported.
+	measure 'Cost per Ton' = DIVIDE([Total Cost], [Weight in Tons])
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		displayFolder: 03 Costs
+		lineageTag: 07e4a12a-da3b-42b3-b655-e9154857b43e
+
+	/// Total cost / KM driven.
+	measure 'Cost per KM Driven' = DIVIDE([Total Cost], [KM Driven])
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		displayFolder: 03 Costs
+		lineageTag: 917bf4e2-9771-4c6b-9068-f5e65ebaeb3c
+
+	/// Total cost / business days / vehicles used (briefing definition, with Business Days = Mon–Fri dates).
+	measure 'Daily Cost per Vehicle' = DIVIDE(DIVIDE([Total Cost], [Business Days]), [No. of Vehicles])
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		displayFolder: 03 Costs
+		lineageTag: 1ef52528-b5f5-4824-883e-07ced2b82886
+
+	/// Answer-key version from the project brief: divides by weekday DELIVERIES instead of business DAYS. Kept hidden to document the discrepancy; the report uses Daily Cost per Vehicle.
+	measure 'Daily Cost per Vehicle (Answer Key)' = DIVIDE(DIVIDE([Total Cost], [Weekday Deliveries]), [No. of Vehicles])
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		isHidden
+		displayFolder: 03 Costs
+		lineageTag: 3c5320b2-7ffb-4a1b-abc5-27f062a20414
+
+	/// Net result: gross revenue - total cost.
+	measure Result = [Revenue] - [Total Cost]
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 04 Profitability
+		lineageTag: 0fa4bb6d-0f33-46c1-b37c-6c846c5134b4
+
+	/// Net margin: result / gross revenue.
+	measure 'Result %' = DIVIDE([Result], [Revenue])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 04 Profitability
+		lineageTag: 302a28f6-06fe-4c80-a279-dd0383b32575
+
+	/// Gross revenue / tons.
+	measure 'Revenue per Ton' = DIVIDE([Revenue], [Weight in Tons])
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		displayFolder: 04 Profitability
+		lineageTag: 11072cf8-1ecf-4678-b452-5b474124516f
+
+	/// Result / tons.
+	measure 'Result per Ton' = DIVIDE([Result], [Weight in Tons])
+		formatString: "R$ "#,0.00;("R$ "#,0.00);"R$ "#,0.00
+		displayFolder: 04 Profitability
+		lineageTag: 6e855629-2fce-4126-9b16-4e3d687a6d57
+
+	/// Distinct vehicles used in deliveries.
+	measure 'No. of Vehicles' = DISTINCTCOUNT(F_Freight[VehicleID])
+		formatString: #,0
+		displayFolder: 05 Fleet
+		lineageTag: e89476aa-32c2-4760-8159-37f637a8fad4
+
+	/// Vehicles in the fleet register.
+	measure 'Fleet Size' = COUNTROWS(D_Vehicles)
+		formatString: #,0
+		displayFolder: 05 Fleet
+		lineageTag: e3fcb4d9-2c35-4cbb-b99e-b73098f6b765
+
+	/// Share of registered vehicles that made at least one delivery.
+	measure 'Fleet Utilization %' = DIVIDE([No. of Vehicles], [Fleet Size])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 05 Fleet
+		lineageTag: 4a180e7e-865b-4132-9226-84e7bf46ab3e
+
+	/// Deliveries / vehicles used.
+	measure 'Deliveries per Vehicle' = DIVIDE([No. of Deliveries], [No. of Vehicles])
+		formatString: #,0.0
+		displayFolder: 05 Fleet
+		lineageTag: e0a6ebfb-abd0-45fb-8e30-4bec9bf001e0
+
+	/// Real fuel efficiency: KM driven / liters consumed.
+	measure 'Actual km per L' = DIVIDE([KM Driven], [Liters Consumed])
+		formatString: #,0.00
+		displayFolder: 05 Fleet
+		lineageTag: a8de97a3-8bed-4271-b284-ef5781231313
+
+	/// Liters the trips would have used at each vehicle's registered consumption.
+	measure 'Expected Liters' = SUMX(F_Freight, DIVIDE(F_Freight[Mileage], RELATED(D_Vehicles[Fuel Consumption (km/L)])))
+		formatString: #,0
+		isHidden
+		displayFolder: 05 Fleet
+		lineageTag: a6eeabd6-31b6-40d9-8f9f-ff7882fbf0b4
+
+	/// Mileage-weighted registered fuel efficiency.
+	measure 'Registered km per L' = DIVIDE([KM Driven], [Expected Liters])
+		formatString: #,0.00
+		displayFolder: 05 Fleet
+		lineageTag: 503b2506-5d5c-459d-8454-e6b22f7b40b4
+
+	/// How far real efficiency is from registered (negative = worse than registered).
+	measure 'Fuel Efficiency Gap %' = DIVIDE([Actual km per L], [Registered km per L]) - 1
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 05 Fleet
+		lineageTag: d110ec4e-0fe2-49bf-a220-4943e6e1b050
+
+	/// Fuel spend above what registered consumption would imply (savings opportunity).
+	measure 'Excess Fuel Cost' = [Fuel Cost] * (1 - DIVIDE([Expected Liters], [Liters Consumed]))
+		formatString: "R$ "#,0;-"R$ "#,0;"R$ "0
+		displayFolder: 05 Fleet
+		lineageTag: e9ec7f9c-ae31-4df8-8178-3ab664af58a4
+
+	/// Calendar days in context.
+	measure Days = COUNTROWS(D_Calendar)
+		formatString: #,0
+		displayFolder: 06 Calendar
+		lineageTag: 85a9a4f2-a8d8-4c7d-8711-b170b314a8ec
+
+	/// Count of dates from Monday to Friday (briefing definition).
+	measure 'Business Days' = CALCULATE(COUNTROWS(D_Calendar), D_Calendar[Day Type] = "Weekday")
+		formatString: #,0
+		displayFolder: 06 Calendar
+		lineageTag: cb52347a-5725-4861-82de-5f7f79e7641b
+
+	/// Deliveries made Monday–Friday (this was the original 'Business Days' logic).
+	measure 'Weekday Deliveries' = CALCULATE([No. of Deliveries], D_Calendar[Day Type] = "Weekday")
+		formatString: #,0
+		isHidden
+		displayFolder: 06 Calendar
+		lineageTag: 89a290c6-6a5e-4b5e-b5d2-b36a938a74ed
+
+	/// Share of deliveries made on Saturdays and Sundays.
+	measure 'Weekend Delivery %' = DIVIDE(CALCULATE([No. of Deliveries], D_Calendar[Day Type] = "Weekend"), [No. of Deliveries])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 06 Calendar
+		lineageTag: 908f155f-fb38-497e-8792-ac538a5a2d0a
+
+	/// Total cost in the same period of the previous year.
+	measure 'Total Cost_SamePeriod_LastYear' = IF ( HASONEVALUE ( D_Calendar[Quarter_Year] ), CALCULATE ( [Total Cost], SAMEPERIODLASTYEAR ( D_Calendar[Date] ) ) )
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 07 Time Intelligence
+		lineageTag: e5a2d691-b3d5-45df-8512-07f01e09578a
+
+	/// Total cost vs same period last year. Blank when there is no prior-year data.
+	measure '% Variation' =
+			VAR _prev = [Total Cost_SamePeriod_LastYear]
+			RETURN
+			    IF ( HASONEVALUE ( D_Calendar[Quarter_Year] ) && NOT ISBLANK ( _prev ), DIVIDE ( [Total Cost] - _prev, _prev ) )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 07 Time Intelligence
+		lineageTag: 1df26c1d-0768-438f-bfb7-642d84a55def
+
+	/// Gross revenue in the previous month.
+	measure 'Revenue Previous Month' = CALCULATE([Revenue], PREVIOUSMONTH(D_Calendar[Date]))
+		formatString: "R$ "#,0;("R$ "#,0);"R$ "#,0
+		displayFolder: 07 Time Intelligence
+		lineageTag: 29ab78a3-0e35-4483-a934-aab14d82c483
+
+	/// Month-over-month change in gross revenue. Blank when there is no previous month.
+	measure 'Revenue MoM %' =
+			VAR _prev = [Revenue Previous Month]
+			RETURN
+			    IF ( NOT ISBLANK ( _prev ), DIVIDE ( [Revenue] - _prev, _prev ) )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 07 Time Intelligence
+		lineageTag: de379717-f9ee-494a-84bb-f1aaca3aeb5a
+
+	/// Year-to-date gross revenue vs the same period of the previous year, up to the last date with data in the current selection. Blank when there is no prior-year data.
+	measure 'Revenue YoY % (YTD)' =
+			VAR _maxDate = MAX ( F_Freight[Date] )
+			VAR _start = DATE ( YEAR ( _maxDate ), 1, 1 )
+			VAR _cur = CALCULATE ( [Revenue], DATESBETWEEN ( D_Calendar[Date], _start, _maxDate ) )
+			VAR _prev = CALCULATE ( [Revenue], DATESBETWEEN ( D_Calendar[Date], EDATE ( _start, -12 ), EDATE ( _maxDate, -12 ) ) )
+			RETURN
+			    IF ( _prev > 0, DIVIDE ( _cur - _prev, _prev ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 07 Time Intelligence
+		lineageTag: 5b0c3f4e-2a77-4d1e-9a51-6f0d3c2b8e14
+
+	partition 'Measures Table' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,16 @@
+relationship f2b501a4-286d-4c5f-8162-9a39ac3b8d96
+	fromColumn: F_Freight.CustomerID
+	toColumn: D_Customers.CustomerID
+
+relationship 2b65a848-e1ed-419c-b555-2bb918196531
+	fromColumn: F_Freight.VehicleID
+	toColumn: D_Vehicles.VehicleID
+
+relationship faf23934-035b-4d33-9cbf-1b5ffb98aec9
+	fromColumn: F_Freight.DriverID
+	toColumn: D_Drivers.DriverID
+
+relationship 7a7c6e53-bf26-4dfb-811a-b85d5b8afa3a
+	fromColumn: F_Freight.Date
+	toColumn: D_Calendar.Date
+
