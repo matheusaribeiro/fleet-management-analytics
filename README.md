@@ -143,4 +143,4 @@ All answers were reproduced with DAX queries against the model.
 ---
 
 **Matheus Ribeiro** · PMP · MBA, Duke University
-[LinkedIn](LINKEDIN_URL) · [GitHub](https://github.com/matheusaribeiro)
+[GitHub](https://github.com/matheusaribeiro)
